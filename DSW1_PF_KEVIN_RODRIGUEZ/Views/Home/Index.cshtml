@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "Inicio"; }
+
+<h1 class="h3 mb-4">Asociación de comerciantes</h1>
+
+<div class="row g-3">
+    @foreach (var (controller, action, title, text) in new[]
+    {
+        ("Members", "Index", "Socios", "Registrar, consultar y editar socios"),
+        ("Stalls", "Index", "Puestos", "Puestos comerciales y propietarios"),
+        ("Concepts", "Index", "Conceptos", "Motivos de cobro"),
+        ("Debts", "Index", "Deudas y pagos", "Generar deudas y registrar pagos"),
+        ("Reports", "Cash", "Caja", "Pagos por periodo"),
+        ("Reports", "Member", "Deudas por socio", "Cargos pendientes y pagados")
+    })
+    {
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">@title</h2>
+                    <p class="card-text">@text</p>
+                    <a class="btn btn-outline-primary stretched-link" asp-controller="@controller" asp-action="@action">Abrir</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
