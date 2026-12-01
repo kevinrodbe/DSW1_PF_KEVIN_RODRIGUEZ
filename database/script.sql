@@ -1,0 +1,82 @@
+IF DB_ID('BDASOCIACION2026') IS NULL
+    CREATE DATABASE BDASOCIACION2026;
+GO
+
+USE BDASOCIACION2026;
+GO
+
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+IF OBJECT_ID('Members') IS NULL
+CREATE TABLE Members (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    DocumentNumber VARCHAR(11) NOT NULL UNIQUE,
+    FirstName NVARCHAR(80) NOT NULL,
+    LastName NVARCHAR(80) NOT NULL,
+    Phone VARCHAR(20) NULL,
+    Email VARCHAR(120) NULL,
+    Address NVARCHAR(200) NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    RowVersion ROWVERSION NOT NULL
+);
+GO
+
+IF OBJECT_ID('Stalls') IS NULL
+CREATE TABLE Stalls (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Code VARCHAR(20) NOT NULL UNIQUE,
+    Description NVARCHAR(200) NULL,
+    OwnerType VARCHAR(12) NOT NULL,
+    MemberId INT NULL REFERENCES Members(Id),
+    RowVersion ROWVERSION NOT NULL,
+    CONSTRAINT CK_Stalls_Owner CHECK (
+        (OwnerType = 'Member' AND MemberId IS NOT NULL) OR
+        (OwnerType = 'Association' AND MemberId IS NULL))
+);
+GO
+
+IF OBJECT_ID('ChargeConcepts') IS NULL
+CREATE TABLE ChargeConcepts (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(80) NOT NULL UNIQUE,
+    Description NVARCHAR(200) NULL,
+    DefaultAmount DECIMAL(10,2) NOT NULL CHECK (DefaultAmount > 0),
+    IsActive BIT NOT NULL DEFAULT 1,
+    RowVersion ROWVERSION NOT NULL
+);
+GO
+
+IF OBJECT_ID('Debts') IS NULL
+CREATE TABLE Debts (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    StallId INT NOT NULL REFERENCES Stalls(Id),
+    MemberId INT NULL REFERENCES Members(Id),
+    ConceptId INT NOT NULL REFERENCES ChargeConcepts(Id),
+    Amount DECIMAL(10,2) NOT NULL CHECK (Amount > 0),
+    Description NVARCHAR(200) NULL,
+    IssuedAt DATETIME2(0) NOT NULL,
+    DueDate DATE NULL,
+    Status VARCHAR(10) NOT NULL DEFAULT 'Pending' CHECK (Status IN ('Pending', 'Paid'))
+);
+GO
+
+IF OBJECT_ID('Payments') IS NULL
+CREATE TABLE Payments (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    PaidAt DATETIME2(0) NOT NULL,
+    TotalAmount DECIMAL(12,2) NOT NULL,
+    Notes NVARCHAR(200) NULL
+);
+GO
+
+IF OBJECT_ID('PaymentDetails') IS NULL
+CREATE TABLE PaymentDetails (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    PaymentId INT NOT NULL REFERENCES Payments(Id),
+    DebtId INT NOT NULL REFERENCES Debts(Id),
+    Amount DECIMAL(10,2) NOT NULL,
+    CONSTRAINT UQ_PaymentDetails_Debt UNIQUE (DebtId)
+);
+GO
