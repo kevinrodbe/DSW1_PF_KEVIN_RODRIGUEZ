@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using DSW1_PF_KEVIN_RODRIGUEZ.Models;
+using DSW1_PF_KEVIN_RODRIGUEZ.Models.Requests;
 
 namespace DSW1_PF_KEVIN_RODRIGUEZ.Repositories;
 

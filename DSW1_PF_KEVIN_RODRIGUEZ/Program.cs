@@ -1,11 +1,19 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
+using DSW1_PF_KEVIN_RODRIGUEZ.Repositories;
+using DSW1_PF_KEVIN_RODRIGUEZ.Services;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+
+builder.Services.AddScoped<IMemberService, MemberService>();
 
 var app = builder.Build();
 
