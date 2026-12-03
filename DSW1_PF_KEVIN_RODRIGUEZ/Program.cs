@@ -12,8 +12,10 @@ builder.Services.AddControllersWithViews()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+builder.Services.AddScoped<IStallRepository, StallRepository>();
 
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<IStallService, StallService>();
 
 var app = builder.Build();
 
