@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using DSW1_PF_KEVIN_RODRIGUEZ.Hubs;
 using DSW1_PF_KEVIN_RODRIGUEZ.Repositories;
 using DSW1_PF_KEVIN_RODRIGUEZ.Services;
 
@@ -8,6 +9,7 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSignalR();
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -32,6 +34,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapHub<NotificationsHub>("/notifications");
 app.MapControllers();
 
 app.MapControllerRoute(
