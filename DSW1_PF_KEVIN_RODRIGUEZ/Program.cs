@@ -16,10 +16,12 @@ builder.Services.AddControllersWithViews()
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IStallRepository, StallRepository>();
 builder.Services.AddScoped<IConceptRepository, ConceptRepository>();
+builder.Services.AddScoped<IDebtRepository, DebtRepository>();
 
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<IStallService, StallService>();
 builder.Services.AddScoped<IConceptService, ConceptService>();
+builder.Services.AddScoped<IDebtService, DebtService>();
 
 var app = builder.Build();
 
