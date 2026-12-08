@@ -1,0 +1,86 @@
+@model DebtIndexViewModel
+@{ ViewData["Title"] = "Deudas"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Deudas</h1>
+    <a class="btn btn-primary" asp-action="Generate">Generar deudas</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="MemberId" class="form-select">
+            <option value="">Todos los socios</option>
+            @foreach (var member in Model.Members)
+            {
+                <option value="@member.Id" selected="@(Model.Filter.MemberId == member.Id)">@member.FullName</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="StallId" class="form-select">
+            <option value="">Todos los puestos</option>
+            @foreach (var stall in Model.Stalls)
+            {
+                <option value="@stall.Id" selected="@(Model.Filter.StallId == stall.Id)">@stall.Code</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="Status" class="form-select">
+            <option value="">Todos los estados</option>
+            <option value="Pending" selected="@(Model.Filter.Status == DebtStatus.Pending)">Pendiente</option>
+            <option value="Paid" selected="@(Model.Filter.Status == DebtStatus.Paid)">Pagado</option>
+        </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-outline-secondary w-100" type="submit">Filtrar</button></div>
+</form>
+
+<form asp-action="Pay" method="post">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th></th><th>Puesto</th><th>Propietario</th><th>Concepto</th><th>Emisión</th><th>Vence</th>
+                <th class="text-end">Importe</th><th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var debt in Model.Debts)
+            {
+                <tr>
+                    <td>
+                        @if (debt.Status == DebtStatus.Pending)
+                        {
+                            <input class="form-check-input debt-check" type="checkbox" name="DebtIds" value="@debt.Id" data-amount="@debt.Amount" />
+                        }
+                    </td>
+                    <td>@debt.StallCode</td>
+                    <td>@debt.OwnerName</td>
+                    <td>@debt.ConceptName @(debt.Description is null ? "" : $"- {debt.Description}")</td>
+                    <td>@debt.IssuedAt.ToString("dd/MM/yyyy")</td>
+                    <td>@debt.DueDate?.ToString("dd/MM/yyyy")</td>
+                    <td class="text-end">S/ @debt.Amount.ToString("N2")</td>
+                    <td>
+                        @if (debt.Status == DebtStatus.Paid)
+                        {
+                            <span class="badge text-bg-success">Pagado (N° @debt.PaymentId)</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-warning">Pendiente</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="row g-2 align-items-center">
+        <div class="col-md-6"><input class="form-control" name="Notes" maxlength="200" placeholder="Observación del pago" /></div>
+        <div class="col-md-3 fw-bold">Total: S/ <span id="selectedTotal">0.00</span></div>
+        <div class="col-md-3"><button class="btn btn-success w-100" type="submit">Registrar pago</button></div>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/debts.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,63 @@
+@model GenerateDebtsViewModel
+@{ ViewData["Title"] = "Generar deudas"; }
+
+<h1 class="h3 mb-3">Generar deudas</h1>
+
+<form asp-action="Generate" method="post">
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <h2 class="h5">Puestos</h2>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="selectAll" />
+                <label class="form-check-label fw-bold" for="selectAll">Seleccionar todos</label>
+            </div>
+            @foreach (var stall in Model.AvailableStalls)
+            {
+                <div class="form-check">
+                    <input class="form-check-input stall-check" type="checkbox" name="StallIds" value="@stall.Id" id="stall-@stall.Id"
+                           checked="@Model.StallIds.Contains(stall.Id)" />
+                    <label class="form-check-label" for="stall-@stall.Id">@stall.Code - @stall.OwnerName</label>
+                </div>
+            }
+        </div>
+        <div class="col-md-6 mb-3">
+            <h2 class="h5">Conceptos</h2>
+            @for (var i = 0; i < Model.Concepts.Count; i++)
+            {
+                var concept = Model.AvailableConcepts.FirstOrDefault(item => item.Id == Model.Concepts[i].ConceptId);
+                if (concept is null)
+                {
+                    continue;
+                }
+                <div class="input-group mb-2">
+                    <div class="input-group-text">
+                        <input class="form-check-input mt-0" type="checkbox" name="Concepts[@i].Selected" value="true" checked="@Model.Concepts[i].Selected" />
+                    </div>
+                    <span class="input-group-text flex-grow-1">@concept.Name</span>
+                    <input type="hidden" name="Concepts[@i].ConceptId" value="@concept.Id" />
+                    <input class="form-control" type="number" step="0.01" min="0.01" name="Concepts[@i].Amount" value="@Model.Concepts[i].Amount" />
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <label asp-for="DueDate" class="form-label"></label>
+            <input asp-for="DueDate" class="form-control" />
+        </div>
+        <div class="col-md-9 mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <input asp-for="Description" class="form-control" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Generar</button>
+    <a asp-action="Index" class="btn btn-link">Volver</a>
+</form>
+
+@section Scripts {
+    <script src="~/js/debts.js" asp-append-version="true"></script>
+}
