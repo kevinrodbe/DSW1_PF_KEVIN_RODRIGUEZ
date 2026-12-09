@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+option csharp_namespace = "DSW1_PF_KEVIN_RODRIGUEZ.Protos";
+
+package report;
+
+service ReportQuery {
+  rpc GetCashReport (CashReportRequest) returns (CashReportReply);
+  rpc GetMemberReport (MemberReportRequest) returns (MemberReportReply);
+}
+
+message CashReportRequest {
+  string from = 1;
+  string to = 2;
+}
+
+message CashReportItemReply {
+  int32 payment_id = 1;
+  string paid_at = 2;
+  int32 debt_id = 3;
+  string stall_code = 4;
+  string owner_name = 5;
+  string concept_name = 6;
+  string amount = 7;
+}
+
+message CashReportReply {
+  repeated CashReportItemReply items = 1;
+}
+
+message MemberReportRequest {
+  int32 member_id = 1;
+}
+
+message StallReply {
+  int32 id = 1;
+  string code = 2;
+  string description = 3;
+}
+
+message DebtReply {
+  int32 id = 1;
+  string stall_code = 2;
+  string concept_name = 3;
+  string amount = 4;
+  string issued_at = 5;
+  string paid_at = 6;
+}
+
+message MemberReportReply {
+  int32 member_id = 1;
+  string document_number = 2;
+  string full_name = 3;
+  repeated StallReply stalls = 4;
+  repeated DebtReply debts = 5;
+}
