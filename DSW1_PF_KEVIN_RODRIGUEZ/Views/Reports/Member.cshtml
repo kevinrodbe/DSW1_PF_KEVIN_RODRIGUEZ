@@ -1,0 +1,46 @@
+@model MemberReport?
+@{ ViewData["Title"] = "Deudas por socio"; }
+
+<h1 class="h3 mb-3">Reporte de deudas por socio</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-8">
+        <select name="memberId" class="form-select" asp-items="ViewBag.Members">
+            <option value="">Seleccione un socio</option>
+        </select>
+    </div>
+    <div class="col-md-4"><button class="btn btn-primary w-100" type="submit">Consultar</button></div>
+</form>
+
+@if (ViewBag.Error is not null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+@if (Model is not null)
+{
+    <h2 class="h5">@Model.FullName (@Model.DocumentNumber)</h2>
+    <p>Puestos: @(Model.Stalls.Count == 0 ? "ninguno" : string.Join(", ", Model.Stalls.Select(stall => stall.Code)))</p>
+
+    <h3 class="h6">Cargos pendientes: S/ @Model.TotalPending.ToString("N2")</h3>
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Puesto</th><th>Concepto</th><th>Emisión</th><th class="text-end">Importe</th></tr></thead>
+        <tbody>
+            @foreach (var debt in Model.PendingDebts)
+            {
+                <tr><td>@debt.StallCode</td><td>@debt.ConceptName</td><td>@debt.IssuedAt.ToString("dd/MM/yyyy")</td><td class="text-end">S/ @debt.Amount.ToString("N2")</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <h3 class="h6">Pagos realizados: S/ @Model.TotalPaid.ToString("N2")</h3>
+    <table class="table table-sm table-striped">
+        <thead><tr><th>Puesto</th><th>Concepto</th><th>Pagado el</th><th class="text-end">Importe</th></tr></thead>
+        <tbody>
+            @foreach (var debt in Model.PaidDebts)
+            {
+                <tr><td>@debt.StallCode</td><td>@debt.ConceptName</td><td>@debt.PaidAt?.ToString("dd/MM/yyyy HH:mm")</td><td class="text-end">S/ @debt.Amount.ToString("N2")</td></tr>
+            }
+        </tbody>
+    </table>
+}
