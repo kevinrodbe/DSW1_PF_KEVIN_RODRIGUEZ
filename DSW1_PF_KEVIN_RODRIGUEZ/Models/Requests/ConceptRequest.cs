@@ -12,8 +12,9 @@ public class ConceptRequest
     public string? Description { get; set; }
 
     [Display(Name = "Importe sugerido")]
+    [Required(ErrorMessage = "El importe es obligatorio")]
     [Range(typeof(decimal), "0.01", "99999999.99", ParseLimitsInInvariantCulture = true, ErrorMessage = "El importe debe ser mayor a 0")]
-    public decimal DefaultAmount { get; set; }
+    public decimal? DefaultAmount { get; set; }
 
     [Display(Name = "Activo")]
     public bool IsActive { get; set; } = true;

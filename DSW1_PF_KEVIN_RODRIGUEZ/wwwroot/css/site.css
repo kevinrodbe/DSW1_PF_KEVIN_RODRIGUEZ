@@ -1,3 +1,10 @@
 html {
   font-size: 15px;
 }
+
+/* Oculta el resumen de validación mientras no tenga mensajes que mostrar */
+.validation-summary-valid,
+.alert:empty,
+.alert:has(li[style="display:none"]:only-child) {
+  display: none;
+}
